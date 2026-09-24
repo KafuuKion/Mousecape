@@ -190,6 +190,18 @@ extern NSDictionary *cursorMap() {
     return cursorNameMap;
 }
 
+// Newer names the system draws the same cursor from; macOS 26 and later draw the arrow and I-beam from ArrowS and IBeamS
+NSDictionary *cursorAliases(void) {
+    static NSDictionary *aliases = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        aliases = [@{ @"com.apple.coregraphics.Arrow": @"com.apple.coregraphics.ArrowS",
+                      @"com.apple.coregraphics.IBeam": @"com.apple.coregraphics.IBeamS" } retain];
+    });
+
+    return aliases;
+}
+
 NSString *nameForCursorIdentifier(NSString *identifier) {
     NSString *name = cursorMap()[identifier];
     return name ?: @"Unknown";
@@ -217,6 +229,10 @@ CGError MCIsCursorRegistered(CGSConnectionID cid, char *cursorName, bool *regist
 }
 
 BOOL MCCursorIsPointer(NSString *identifier) {
+    NSString *legacyIdentifier = [cursorAliases() allKeysForObject:identifier].firstObject;
+    if (legacyIdentifier)
+        identifier = legacyIdentifier;
+
     static NSArray *pointers = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
