@@ -12,6 +12,8 @@
 #import "restore.h"
 #import "create.h"
 
+static NSString *const MCSuppressIgnoredCursorsNoticeKey = @"MCSuppressIgnoredCursorsNotice";
+
 @interface MCLibraryController ()
 @property (nonatomic, readwrite, strong) NSUndoManager *undoManager;
 @property (nonatomic, retain) NSMutableSet *capes;
@@ -137,8 +139,48 @@
 }
 
 - (void)applyCape:(MCCursorLibrary *)cape {
+    NSMutableArray *ignored = [NSMutableArray array];
+    if (applyCapeAtPathReportingIgnored(cape.fileURL.path, ignored)) {
+        self.appliedCape = cape;
+        [self showIgnoredCursorsNotice:ignored forCape:cape];
+    }
+}
+
+- (void)reapplyCape:(MCCursorLibrary *)cape {
     if (applyCapeAtPath(cape.fileURL.path)) {
         self.appliedCape = cape;
+    }
+}
+
+// If the system kept its own image for a cursor, say so rather than let the cape look like it didn't apply
+- (void)showIgnoredCursorsNotice:(NSArray *)identifiers forCape:(MCCursorLibrary *)cape {
+    if (identifiers.count == 0 || [[NSUserDefaults standardUserDefaults] boolForKey:MCSuppressIgnoredCursorsNoticeKey])
+        return;
+
+    NSMutableArray *names = [NSMutableArray array];
+    for (NSString *identifier in identifiers) {
+        [names addObject:nameForCursorIdentifier(identifier)];
+    }
+    [names sortUsingSelector:@selector(compare:)];
+
+    NSAlert *alert = [[NSAlert alloc] init];
+    alert.alertStyle = NSAlertStyleInformational;
+    alert.messageText = NSLocalizedString(@"Some cursors weren't replaced", @"Ignored cursors notice title");
+    alert.informativeText = [NSString stringWithFormat:NSLocalizedString(@"This version of macOS doesn't let apps replace these cursors: %@. The rest of “%@” was applied.", @"Ignored cursors notice description"),
+                             [names componentsJoinedByString:@", "], cape.name];
+    alert.showsSuppressionButton = YES;
+    [alert addButtonWithTitle:NSLocalizedString(@"OK", @"Ignored cursors notice dismiss button")];
+
+    void (^handler)(NSModalResponse) = ^(NSModalResponse response) {
+        if (alert.suppressionButton.state == NSControlStateValueOn)
+            [[NSUserDefaults standardUserDefaults] setBool:YES forKey:MCSuppressIgnoredCursorsNoticeKey];
+    };
+
+    NSWindow *window = NSApp.mainWindow ?: NSApp.keyWindow;
+    if (window) {
+        [alert beginSheetModalForWindow:window completionHandler:handler];
+    } else {
+        handler([alert runModal]);
     }
 }
 

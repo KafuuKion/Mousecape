@@ -23,6 +23,7 @@
 - (void)removeCape:(MCCursorLibrary *)cape;
 
 - (void)applyCape:(MCCursorLibrary *)cape;
+- (void)reapplyCape:(MCCursorLibrary *)cape;
 - (void)restoreCape;
 
 - (NSURL *)URLForCape:(MCCursorLibrary *)cape;
