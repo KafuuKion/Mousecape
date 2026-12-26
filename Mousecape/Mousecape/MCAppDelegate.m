@@ -27,11 +27,14 @@
 - (void)applicationWillFinishLaunching:(NSNotification *)notification {
     self.libraryWindowController = [[MCLibraryWindowController alloc] initWithWindowNibName:@"Library"];
     [self.libraryWindowController loadWindow];
+    if ([NSUserDefaults.standardUserDefaults boolForKey:MCHideMainWindowAtLaunchKey])
+        self.libraryWindowController.window.restorable = NO;
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
     [self configureHelperToolMenuItem];
-    [self.libraryWindowController showWindow:self];
+    if (![NSUserDefaults.standardUserDefaults boolForKey:MCHideMainWindowAtLaunchKey])
+        [self.libraryWindowController showWindow:self];
     
     // Re-apply currently applied cape
     if (self.libraryWindowController.libraryViewController.libraryController.appliedCape != NULL) {
@@ -40,13 +43,21 @@
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender {
-    return YES;
+    return ![NSUserDefaults.standardUserDefaults boolForKey:MCHideMainWindowAtLaunchKey];
+}
+
+- (BOOL)applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)visible {
+    NSWindow *window = self.libraryWindowController.window;
+    if (window.isMiniaturized) [window deminiaturize:self];
+    [self.libraryWindowController showWindow:self];
+    return NO;
 }
 
 - (BOOL)application:(NSApplication *)sender openFile:(NSString *)filename {
     BOOL open = [filename.pathExtension.lowercaseString isEqualToString:@"cape"];
     NSURL *url = [NSURL fileURLWithPath:filename];
     if (open) {
+        [self.libraryWindowController showWindow:self];
         [self.libraryWindowController.libraryViewController.libraryController importCapeAtURL:url];
     }
     return open;
@@ -139,6 +150,7 @@
 }
 
 - (IBAction)newDocument:(id)sender {
+    [self.libraryWindowController showWindow:self];
     [self.libraryWindowController.libraryViewController.libraryController importCape:[[MCCursorLibrary alloc] init]];
 }
 
@@ -148,6 +160,7 @@
 }
 
 - (IBAction)openDocument:(id)sender {
+    [self.libraryWindowController showWindow:self];
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.allowedFileTypes  = @[ @"cape" ];
     panel.title             = NSLocalizedString(@"Import", "Mousecape Import Title");

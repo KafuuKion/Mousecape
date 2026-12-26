@@ -9,6 +9,8 @@
 #import <Cocoa/Cocoa.h>
 #import "MASPreferencesViewController.h"
 
+extern NSString * const MCHideMainWindowAtLaunchKey;
+
 @interface MCGeneralPreferencesController : NSViewController <MASPreferencesViewController>
 @property (assign) float cursorScale;
 @end
