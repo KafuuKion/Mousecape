@@ -35,7 +35,7 @@
     
     // Re-apply currently applied cape
     if (self.libraryWindowController.libraryViewController.libraryController.appliedCape != NULL) {
-        [self.libraryWindowController.libraryViewController.libraryController applyCape:self.libraryWindowController.libraryViewController.libraryController.appliedCape];
+        [self.libraryWindowController.libraryViewController.libraryController reapplyCape:self.libraryWindowController.libraryViewController.libraryController.appliedCape];
     }
 }
 

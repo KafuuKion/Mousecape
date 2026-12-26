@@ -40,6 +40,10 @@ void resetAllCursors() {
         i++;
     }
 
+    for (NSString *alias in cursorAliases().allValues) {
+        restoreCursorForIdentifier(backupStringForIdentifier(alias));
+    }
+
     // Backup auxiliary cursors
     MMLog("Restoring core cursors...");
     if (CoreCursorUnregisterAll(CGSMainConnectionID()) == 0) {

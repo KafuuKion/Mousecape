@@ -61,6 +61,7 @@ extern const NSString *MCCursorDictionaryPointsHighKey;
 extern const NSString *MCCursorDictionaryRepresentationsKey;
 
 extern NSDictionary *cursorMap(void);
+extern NSDictionary *cursorAliases(void);
 extern NSString *nameForCursorIdentifier(NSString *identifier);
 extern NSString *cursorIdentifierForName(NSString *name);
 
