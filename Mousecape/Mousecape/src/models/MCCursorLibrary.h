@@ -44,6 +44,13 @@ extern NSString *const MCLibraryDidSaveNotificationName;
 - (BOOL)writeToFile:(NSString *)file atomically:(BOOL)atomically;
 - (NSError *)save;
 
+// Used by the owning library after checking membership and destination.
+- (NSError *)installContentsOfCape:(MCCursorLibrary *)source
+                            atURL:(NSURL *)destination
+                          newFile:(BOOL)newFile
+                        deferSave:(BOOL)deferSave;
+- (BOOL)matchesSavedFile;
+
 - (void)updateChangeCount:(NSDocumentChangeType)change;
 - (void)revertToSaved;
 

@@ -18,6 +18,7 @@
 - (BOOL)imageView:(MMAnimatingImageView *)imageView shouldPerformDragOperation:(id <NSDraggingInfo>)drop;
 - (void)imageView:(MMAnimatingImageView *)imageView didAcceptDroppedImages:(NSArray *)images; // I'm making this an array because in the future we mighty allow users
 																							  // to drag multiple frames for a cursor instead of manually stacking them.
+- (BOOL)imageView:(MMAnimatingImageView *)imageView importCursorAtURL:(NSURL *)url;
 - (void)imageView:(MMAnimatingImageView *)imageView didDragOutImage:(NSImage *)image;
 
 @end
@@ -37,5 +38,5 @@
 @property (weak)   IBOutlet id <MMAnimatingImageViewDelegate> delegate;
 @property (assign) BOOL shouldAnimate;
 @property (assign) BOOL shouldShowHotSpot;
-@property (assign) BOOL shouldAllowDragging;
+@property (nonatomic, assign) BOOL shouldAllowDragging;
 @end

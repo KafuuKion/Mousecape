@@ -18,4 +18,5 @@
 @property (assign) IBOutlet MCEditCapeController *editCapeController;     // Detail view of the entire library
 @property (assign) IBOutlet NSView *detailView;
 @property (assign) MCCursorLibrary *cursorLibrary;
+- (IBAction)importWindowsCursors:(id)sender;
 @end

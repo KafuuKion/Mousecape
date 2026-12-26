@@ -84,6 +84,12 @@
 		FAEE653518A047E8003AA182 /* MCCapeCellView.m in Sources */ = {isa = PBXBuildFile; fileRef = FAEE652618A047E8003AA182 /* MCCapeCellView.m */; };
 		FAEE653618A047E8003AA182 /* MMAnimatingImageView.m in Sources */ = {isa = PBXBuildFile; fileRef = FAEE652818A047E8003AA182 /* MMAnimatingImageView.m */; };
 		FAEE653918A048EA003AA182 /* MCSpriteLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = FAEE653818A048EA003AA182 /* MCSpriteLayer.m */; };
+		BC20A1B2C3D4E5F600000000 /* WindowsCursorDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC10A1B2C3D4E5F600000000 /* WindowsCursorDecoder.swift */; };
+		BC20A1B2C3D4E5F600000001 /* WindowsCursorRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC10A1B2C3D4E5F600000001 /* WindowsCursorRenderer.swift */; };
+		BC20A1B2C3D4E5F600000002 /* WindowsCursorSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC10A1B2C3D4E5F600000002 /* WindowsCursorSource.swift */; };
+		BC20A1B2C3D4E5F600000003 /* CursorComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC10A1B2C3D4E5F600000003 /* CursorComparison.swift */; };
+		BC20A1B2C3D4E5F600000004 /* WindowsImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC10A1B2C3D4E5F600000004 /* WindowsImport.swift */; };
+		BC20A1B2C3D4E5F600000005 /* WindowsImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC10A1B2C3D4E5F600000005 /* WindowsImportView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -362,6 +368,14 @@
 		FAEE652818A047E8003AA182 /* MMAnimatingImageView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MMAnimatingImageView.m; sourceTree = "<group>"; };
 		FAEE653718A048EA003AA182 /* MCSpriteLayer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MCSpriteLayer.h; sourceTree = "<group>"; };
 		FAEE653818A048EA003AA182 /* MCSpriteLayer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MCSpriteLayer.m; sourceTree = "<group>"; };
+		BC10A1B2C3D4E5F600000000 /* WindowsCursorDecoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WindowsCursorDecoder.swift"; sourceTree = "<group>"; };
+		BC10A1B2C3D4E5F600000001 /* WindowsCursorRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WindowsCursorRenderer.swift"; sourceTree = "<group>"; };
+		BC10A1B2C3D4E5F600000002 /* WindowsCursorSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WindowsCursorSource.swift"; sourceTree = "<group>"; };
+		BC10A1B2C3D4E5F600000003 /* CursorComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CursorComparison.swift"; sourceTree = "<group>"; };
+		BC10A1B2C3D4E5F600000004 /* WindowsImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WindowsImport.swift"; sourceTree = "<group>"; };
+		BC10A1B2C3D4E5F600000005 /* WindowsImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WindowsImportView.swift"; sourceTree = "<group>"; };
+		BC10A1B2C3D4E5F600000006 /* MCWindowsImport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MCWindowsImport.h"; sourceTree = "<group>"; };
+		BC10A1B2C3D4E5F600000007 /* Mousecape-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Mousecape-Bridging-Header.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -512,6 +526,7 @@
 				FAEE650818A047E8003AA182 /* categories */,
 				FAEE650D18A047E8003AA182 /* controllers */,
 				FAEE651C18A047E8003AA182 /* models */,
+				BC30A1B2C3D4E5F600000000 /* importers */,
 				FAEE652118A047E8003AA182 /* subclasses */,
 				FAEE652418A047E8003AA182 /* views */,
 				FAAEF8EE189EB32700145DF8 /* external */,
@@ -737,6 +752,22 @@
 			);
 			name = views;
 			path = src/views;
+			sourceTree = "<group>";
+		};
+		BC30A1B2C3D4E5F600000000 /* importers */ = {
+			isa = PBXGroup;
+			children = (
+				BC10A1B2C3D4E5F600000000 /* WindowsCursorDecoder.swift */,
+				BC10A1B2C3D4E5F600000001 /* WindowsCursorRenderer.swift */,
+				BC10A1B2C3D4E5F600000002 /* WindowsCursorSource.swift */,
+				BC10A1B2C3D4E5F600000003 /* CursorComparison.swift */,
+				BC10A1B2C3D4E5F600000004 /* WindowsImport.swift */,
+				BC10A1B2C3D4E5F600000005 /* WindowsImportView.swift */,
+				BC10A1B2C3D4E5F600000006 /* MCWindowsImport.h */,
+				BC10A1B2C3D4E5F600000007 /* Mousecape-Bridging-Header.h */,
+			);
+			name = importers;
+			path = src/importers;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -1009,6 +1040,12 @@
 				FAC69F71189D603C00BC829D /* main.m in Sources */,
 				FAEE653218A047E8003AA182 /* MCCursor.m in Sources */,
 				FAAEF958189F4F8200145DF8 /* scale.m in Sources */,
+				BC20A1B2C3D4E5F600000000 /* WindowsCursorDecoder.swift in Sources */,
+				BC20A1B2C3D4E5F600000001 /* WindowsCursorRenderer.swift in Sources */,
+				BC20A1B2C3D4E5F600000002 /* WindowsCursorSource.swift in Sources */,
+				BC20A1B2C3D4E5F600000003 /* CursorComparison.swift in Sources */,
+				BC20A1B2C3D4E5F600000004 /* WindowsImport.swift in Sources */,
+				BC20A1B2C3D4E5F600000005 /* WindowsImportView.swift in Sources */,
 				FAEE653418A047E8003AA182 /* MCFormatters.m in Sources */,
 				FAAEF8F4189EB32700145DF8 /* BTRClipView.m in Sources */,
 				FAAEF8F5189EB32700145DF8 /* BTRScrollView.m in Sources */,
@@ -1173,7 +1210,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 			};
@@ -1224,7 +1261,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				SDKROOT = macosx;
 			};
 			name = Release;
@@ -1242,6 +1279,8 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Mousecape/Mousecape-Prefix.pch";
+				SWIFT_OBJC_BRIDGING_HEADER = "Mousecape/src/importers/Mousecape-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
 				INFOPLIST_FILE = "Mousecape/Mousecape-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(LD_RUNPATH_SEARCH_PATHS_$(IS_MACCATALYST))",
@@ -1267,6 +1306,8 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Mousecape/Mousecape-Prefix.pch";
+				SWIFT_OBJC_BRIDGING_HEADER = "Mousecape/src/importers/Mousecape-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
 				INFOPLIST_FILE = "Mousecape/Mousecape-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(LD_RUNPATH_SEARCH_PATHS_$(IS_MACCATALYST))",

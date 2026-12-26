@@ -19,6 +19,13 @@
 - (void)importCapeAtURL:(NSURL *)url;
 - (void)importCape:(MCCursorLibrary *)cape;
 
+// A new cape must have a unique identifier. Editing preserves target identity.
+// Deferred replacement is one editor undo action and writes nothing until Save.
+- (BOOL)installImportedCape:(MCCursorLibrary *)candidate
+              replacingCape:(MCCursorLibrary *)target
+                  deferSave:(BOOL)deferSave
+                      error:(NSError **)error;
+
 - (void)addCape:(MCCursorLibrary *)cape;
 - (void)removeCape:(MCCursorLibrary *)cape;
 

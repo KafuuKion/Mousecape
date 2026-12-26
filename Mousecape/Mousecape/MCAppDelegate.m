@@ -142,6 +142,11 @@
     [self.libraryWindowController.libraryViewController.libraryController importCape:[[MCCursorLibrary alloc] init]];
 }
 
+- (IBAction)importWindowsCursors:(id)sender {
+    [self.libraryWindowController showWindow:self];
+    [self.libraryWindowController.libraryViewController importWindowsCursorsAtURLs:nil];
+}
+
 - (IBAction)openDocument:(id)sender {
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.allowedFileTypes  = @[ @"cape" ];

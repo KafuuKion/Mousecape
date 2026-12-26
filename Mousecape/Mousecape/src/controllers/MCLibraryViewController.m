@@ -10,6 +10,7 @@
 #import "MCCapeCellView.h"
 #import "NSFileManager+DirectoryLocations.h"
 #import "MCEditWindowController.h"
+#import "MCWindowsImport.h"
 #import "NSOrderedSet+AZSortedInsert.h"
 
 const char MCLibraryCapesContext;
@@ -72,6 +73,7 @@ const char MCLibraryNameContext;
 }
 
 - (void)awakeFromNib {
+    [self.tableView registerForDraggedTypes:@[NSPasteboardTypeFileURL]];
     self.tableView.doubleAction = @selector(doubleClick:);
     self.tableView.target       = self;
 }
@@ -185,6 +187,54 @@ const char MCLibraryNameContext;
     }
     self.editWindowController.cursorLibrary = library;
     [self.editWindowController showWindow:self];
+}
+
+#pragma mark - Windows cursor import
+
+- (void)importWindowsCursorsAtURLs:(NSArray<NSURL *> *)urls {
+    [MCWindowsImport presentForWindow:self.tableView.window library:self.libraryController
+                               target:nil cursor:nil urls:urls editing:NO];
+}
+
+- (IBAction)replaceWindowsCursors:(id)sender {
+    if (self.tableView.clickedRow < 0) return;
+    MCCursorLibrary *cape = self.clickedCape;
+    if (!cape) return;
+    if (cape == self.editingCape) {
+        [self.editWindowController showWindow:self];
+        [self.editWindowController importWindowsCursors:sender];
+        return;
+    }
+    [MCWindowsImport presentForWindow:self.tableView.window library:self.libraryController
+                               target:cape cursor:nil urls:nil editing:NO];
+}
+
+- (NSArray<NSURL *> *)windowsURLsForDrop:(id<NSDraggingInfo>)info {
+    NSArray<NSURL *> *urls = [info.draggingPasteboard readObjectsForClasses:@[NSURL.class]
+                                                                   options:@{NSPasteboardURLReadingFileURLsOnlyKey: @YES}];
+    for (NSURL *url in urls) {
+        if (!url.hasDirectoryPath && ![@[@"cur", @"ani", @"inf", @"zip"] containsObject:url.pathExtension.lowercaseString]) {
+            NSNumber *isDirectory = nil;
+            [url getResourceValue:&isDirectory forKey:NSURLIsDirectoryKey error:nil];
+            if (!isDirectory.boolValue) return nil;
+        }
+    }
+    return urls;
+}
+
+- (NSDragOperation)tableView:(NSTableView *)tableView validateDrop:(id<NSDraggingInfo>)info
+                 proposedRow:(NSInteger)row proposedDropOperation:(NSTableViewDropOperation)operation {
+    if (![self windowsURLsForDrop:info].count) return NSDragOperationNone;
+    [tableView setDropRow:-1 dropOperation:NSTableViewDropOn];
+    return NSDragOperationCopy;
+}
+
+- (BOOL)tableView:(NSTableView *)tableView acceptDrop:(id<NSDraggingInfo>)info
+              row:(NSInteger)row dropOperation:(NSTableViewDropOperation)operation {
+    NSArray *urls = [self windowsURLsForDrop:info];
+    if (!urls.count) return NO;
+    [self importWindowsCursorsAtURLs:urls];
+    return YES;
 }
 
 #pragma mark - NSTableViewDelegate

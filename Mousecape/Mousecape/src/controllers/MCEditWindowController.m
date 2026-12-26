@@ -8,6 +8,7 @@
 
 #import "MCEditWindowController.h"
 #import "MCLibraryController.h"
+#import "MCWindowsImport.h"
 
 @interface MCEditWindowController ()
 - (void)_setCurrentViewController:(NSViewController *)vc;
@@ -110,6 +111,13 @@
 }
 
 #pragma mark - Menu Actions
+
+- (IBAction)importWindowsCursors:(id)sender {
+    id selection = self.editListController.selectedObject;
+    MCCursor *cursor = [selection isKindOfClass:MCCursor.class] ? selection : nil;
+    [MCWindowsImport presentForWindow:self.window library:self.cursorLibrary.library
+                               target:self.cursorLibrary cursor:cursor urls:nil editing:YES];
+}
 
 - (IBAction)applyCape:(id)sender {
     [self.cursorLibrary.library applyCape:self.cursorLibrary];

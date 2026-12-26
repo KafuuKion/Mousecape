@@ -17,9 +17,6 @@
 @property (weak) MCCursorLibrary *selectedCape;
 @property (weak) MCCursorLibrary *clickedCape;
 
+- (void)importWindowsCursorsAtURLs:(NSArray<NSURL *> *)urls;
 - (void)editCape:(MCCursorLibrary *)library;
-@end
-
-@interface MCLibraryController (Properties)
-@property (readonly, strong) NSOrderedSet *capes;
 @end

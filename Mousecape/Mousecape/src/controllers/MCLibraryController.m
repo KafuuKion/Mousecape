@@ -20,13 +20,22 @@ static NSString *const MCSuppressIgnoredCursorsNoticeKey = @"MCSuppressIgnoredCu
 @property (readwrite, copy) NSURL *libraryURL;
 @property (readwrite, weak) MCCursorLibrary *appliedCape;
 - (void)loadLibrary;
-- (void)willSaveNotification:(NSNotification *)note;
 @end
 
 @implementation MCLibraryController
 
 - (NSURL *)URLForCape:(MCCursorLibrary *)cape {
-    return [NSURL fileURLWithPathComponents:@[ self.libraryURL.path, [cape.identifier stringByAppendingPathExtension:@"cape"] ]];;
+    NSString *identifier = cape.identifier;
+    if (!self.libraryURL.isFileURL || ![identifier isKindOfClass:NSString.class] ||
+        !identifier.length || [identifier hasPrefix:@"."] || [identifier containsString:@"/"] ||
+        [identifier containsString:@":"] || [identifier containsString:@"\\"] ||
+        [identifier rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location != NSNotFound)
+        return nil;
+    for (MCCursorLibrary *other in self.capes) {
+        if (other != cape && [other.identifier caseInsensitiveCompare:identifier] == NSOrderedSame)
+            return nil;
+    }
+    return [self.libraryURL URLByAppendingPathComponent:[identifier stringByAppendingString:@".cape"] isDirectory:NO];
 }
 
 - (instancetype)initWithURL:(NSURL *)url {
@@ -34,7 +43,6 @@ static NSString *const MCSuppressIgnoredCursorsNoticeKey = @"MCSuppressIgnoredCu
         self.libraryURL = url;
         self.undoManager = [[NSUndoManager alloc] init];
 
-        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(willSaveNotification:) name:MCLibraryWillSaveNotificationName object:nil];
         [self loadLibrary];
     }
     
@@ -55,7 +63,12 @@ static NSString *const MCSuppressIgnoredCursorsNoticeKey = @"MCSuppressIgnoredCu
             continue;
 
         NSURL *fileURL = [NSURL fileURLWithPathComponents:@[ capesPath, filename ]];
+        if (![filename.pathExtension.lowercaseString isEqualToString:@"cape"] ||
+            ![[[NSFileManager defaultManager] attributesOfItemAtPath:fileURL.path error:NULL].fileType isEqual:NSFileTypeRegular])
+            continue;
         MCCursorLibrary *library = [MCCursorLibrary cursorLibraryWithContentsOfURL:fileURL];
+        if (![self URLForCape:library])
+            continue;
         
         if ([library.identifier isEqualToString:applied]) {
             self.appliedCape = library;
@@ -72,27 +85,52 @@ static NSString *const MCSuppressIgnoredCursorsNoticeKey = @"MCSuppressIgnoredCu
 }
 
 - (void)importCape:(MCCursorLibrary *)lib {
-    if ([[self.capes valueForKeyPath:@"identifier"] containsObject:lib.identifier]) {
-        lib.identifier = [lib.identifier stringByAppendingFormat:@".%@", UUID()];
+    if (!lib || lib.library) return;
+    NSString *original = lib.identifier;
+    if ([self capesWithIdentifier:original].count) {
+        [lib.undoManager disableUndoRegistration];
+        lib.identifier = [original stringByAppendingFormat:@".%@", UUID()];
+        [lib.undoManager enableUndoRegistration];
     }
 
-    lib.fileURL = [self URLForCape:lib];
-    [lib writeToFile:lib.fileURL.path atomically:NO];
-    
-    [self addCape:lib];
+    NSError *error = nil;
+    if (![self installImportedCape:lib replacingCape:nil deferSave:NO error:&error]) {
+        [lib.undoManager disableUndoRegistration];
+        lib.identifier = original;
+        [lib.undoManager enableUndoRegistration];
+        [NSApp presentError:error];
+    }
 }
 
+- (BOOL)installImportedCape:(MCCursorLibrary *)candidate
+              replacingCape:(MCCursorLibrary *)target
+                  deferSave:(BOOL)deferSave
+                      error:(NSError **)error {
+    MCCursorLibrary *cape = target ?: candidate;
+    NSURL *url = [self URLForCape:cape];
+    NSString *reason = nil;
+    if (!candidate || candidate.library || (deferSave && !target) ||
+        (target && (target.library != self || [self.capes member:target] != target)))
+        reason = NSLocalizedString(@"Invalid import source or target.", nil);
+    else if (!deferSave && target.isDirty)
+        reason = NSLocalizedString(@"Save or discard changes to the cape before importing.", nil);
+    else if (!url)
+        reason = NSLocalizedString(@"The cape identifier is invalid or already in use.", nil);
+
+    NSError *failure = reason ? [NSError errorWithDomain:MCErrorDomain code:MCErrorInvalidCapeCode
+                                              userInfo:@{NSLocalizedDescriptionKey: reason}]
+                              : [cape installContentsOfCape:candidate atURL:url newFile:!target deferSave:deferSave];
+    if (failure) {
+        if (error) *error = failure;
+        return NO;
+    }
+    if (!target) [self addCape:candidate];
+    return YES;
+}
 
 - (void)addCape:(MCCursorLibrary *)cape {
-    if ([self.capes containsObject:cape] || [[self.capes valueForKeyPath:@"identifier"] containsObject:cape.identifier]) {
-        NSLog(@"Not adding %@ to the library because an object with that identifier already exists", cape.identifier);
+    if (!cape || cape.library || ![self URLForCape:cape])
         return;
-    }
-        
-    if (!cape) {
-        NSLog(@"Cannot add nil cape");
-        return;
-    }
 
     NSSet *change = [NSSet setWithObject:cape];
     [self willChangeValueForKey:@"capes" withSetMutation:NSKeyValueUnionSetMutation usingObjects:change];
@@ -112,8 +150,15 @@ static NSString *const MCSuppressIgnoredCursorsNoticeKey = @"MCSuppressIgnoredCu
 
 
 - (void)removeCape:(MCCursorLibrary *)cape {
+    if (cape.library != self || ![cape matchesSavedFile]) return;
+    NSError *error = nil;
+    NSURL *destinationURL = nil;
+    if (![NSFileManager.defaultManager trashItemAtURL:cape.fileURL resultingItemURL:&destinationURL error:&error]) {
+        [NSApp presentError:error];
+        return;
+    }
     NSSet *change = [NSSet setWithObject:cape];
-    
+
     [self willChangeValueForKey:@"capes" withSetMutation:NSKeyValueMinusSetMutation usingObjects:change];
     if (cape == self.appliedCape)
         [self restoreCape];
@@ -123,13 +168,6 @@ static NSString *const MCSuppressIgnoredCursorsNoticeKey = @"MCSuppressIgnoredCu
     
     [self.capes removeObject:cape];
     
-    // Move the file to the trash
-    NSFileManager *manager = [NSFileManager defaultManager];
-    NSURL *destinationURL = [NSURL fileURLWithPath:[[@"~/.Trash" stringByExpandingTildeInPath] stringByAppendingPathComponent:cape.fileURL.lastPathComponent] isDirectory:NO];
-    
-    [manager removeItemAtURL:destinationURL error:NULL];
-    [manager moveItemAtURL:cape.fileURL toURL:destinationURL error:NULL];
-
     [[self.undoManager prepareWithInvocationTarget:self] importCapeAtURL:destinationURL];
     if (!self.undoManager.isUndoing) {
         [self.undoManager setActionName:[@"Remove " stringByAppendingString:cape.name]];
@@ -192,19 +230,6 @@ static NSString *const MCSuppressIgnoredCursorsNoticeKey = @"MCSuppressIgnoredCu
 - (NSSet *)capesWithIdentifier:(NSString *)identifier {
     NSPredicate *pred = [NSPredicate predicateWithFormat:@"identifier == %@", identifier];
     return [self.capes filteredSetUsingPredicate:pred];
-}
-
-- (void)willSaveNotification:(NSNotification *)note {
-    MCCursorLibrary *cape = note.object;
-    NSURL *oldURL = cape.fileURL;
-    [cape setFileURL:[self URLForCape:cape]];
-    NSError *error = nil;
-    [[NSFileManager defaultManager] removeItemAtURL:oldURL error:&error];
-
-    if (error) {
-        NSLog(@"error removing cape after rename: %@", error);
-    }
-
 }
 
 - (BOOL)dumpCursorsWithProgressBlock:(BOOL (^)(NSUInteger current, NSUInteger total))block {

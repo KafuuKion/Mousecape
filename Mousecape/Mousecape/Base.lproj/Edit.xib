@@ -161,6 +161,16 @@
                                             <action selector="removeAction:" target="oUs-Nv-PHw" id="JjR-lV-zwz"/>
                                         </connections>
                                     </button>
+                                    <button toolTip="Import Windows cursors into this cape" translatesAutoresizingMaskIntoConstraints="NO" id="Wcu-01-Edt">
+                                        <rect key="frame" x="44" y="0.0" width="91" height="20"/>
+                                        <buttonCell key="cell" type="smallSquare" title="Import…" bezelStyle="smallSquare" alignment="center" inset="2" id="Wcu-02-Edt">
+                                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                            <font key="font" metaFont="smallSystem"/>
+                                        </buttonCell>
+                                        <connections>
+                                            <action selector="importWindowsCursors:" target="-2" id="Wcu-03-Edt"/>
+                                        </connections>
+                                    </button>
                                     <box verticalHuggingPriority="750" boxType="separator" translatesAutoresizingMaskIntoConstraints="NO" id="UJO-Hw-fRK">
                                         <rect key="frame" x="0.0" y="19" width="135" height="5"/>
                                         <constraints>
@@ -169,6 +179,10 @@
                                     </box>
                                 </subviews>
                                 <constraints>
+                                    <constraint firstItem="Wcu-01-Edt" firstAttribute="leading" secondItem="w4h-lB-jLi" secondAttribute="trailing" id="Wcu-04-Edt"/>
+                                    <constraint firstAttribute="trailing" secondItem="Wcu-01-Edt" secondAttribute="trailing" id="Wcu-05-Edt"/>
+                                    <constraint firstItem="Wcu-01-Edt" firstAttribute="top" secondItem="w4h-lB-jLi" secondAttribute="top" id="Wcu-06-Edt"/>
+                                    <constraint firstItem="Wcu-01-Edt" firstAttribute="bottom" secondItem="w4h-lB-jLi" secondAttribute="bottom" id="Wcu-07-Edt"/>
                                     <constraint firstAttribute="trailing" secondItem="UJO-Hw-fRK" secondAttribute="trailing" id="1nr-pf-XFQ"/>
                                     <constraint firstAttribute="bottom" secondItem="UJO-Hw-fRK" secondAttribute="bottom" constant="21" id="6Ak-tM-Cac"/>
                                     <constraint firstItem="0ps-WH-ASN" firstAttribute="width" secondItem="w4h-lB-jLi" secondAttribute="width" id="97v-Rq-d09"/>

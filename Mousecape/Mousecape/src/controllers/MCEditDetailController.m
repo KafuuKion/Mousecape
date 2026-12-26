@@ -7,6 +7,8 @@
 //
 
 #import "MCEditDetailController.h"
+#import "MCEditWindowController.h"
+#import "MCWindowsImport.h"
 
 @interface MCEditDetailController ()
 
@@ -60,6 +62,14 @@
 }
 
 - (BOOL)imageView:(MMAnimatingImageView *)imageView shouldPerformDragOperation:(id <NSDraggingInfo>)drop {
+    return YES;
+}
+
+- (BOOL)imageView:(MMAnimatingImageView *)imageView importCursorAtURL:(NSURL *)url {
+    MCEditWindowController *editor = (MCEditWindowController *)imageView.window.windowController;
+    if (!self.cursor || !editor.cursorLibrary) return NO;
+    [MCWindowsImport presentForWindow:imageView.window library:editor.cursorLibrary.library
+                               target:editor.cursorLibrary cursor:self.cursor urls:@[url] editing:YES];
     return YES;
 }
 

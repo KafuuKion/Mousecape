@@ -205,6 +205,11 @@ DQ
                         <action selector="editCapeAction:" target="-1" id="xUA-Zj-ToX"/>
                     </connections>
                 </menuItem>
+                <menuItem title="Replace with Windows Cursors…" id="Wcu-01-Lib">
+                    <connections>
+                        <action selector="replaceWindowsCursors:" target="zL4-Ay-t4Q" id="Wcu-02-Lib"/>
+                    </connections>
+                </menuItem>
                 <menuItem title="Duplicate" tag="-1" keyEquivalent="S" id="PhG-Ll-nqz">
                     <connections>
                         <action selector="duplicateCapeAction:" target="-1" id="3xf-LP-P1p"/>

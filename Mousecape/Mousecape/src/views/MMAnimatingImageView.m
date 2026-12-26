@@ -20,7 +20,6 @@ const char MCInvalidateContext;
 - (void)_invalidateFrame;
 - (void)_invalidateAnimation;
 - (void)_resetTransform;
-- (void)registerTypes;
 - (void)_dragAnimationEnded:(id)sender;
 @end
 
@@ -52,8 +51,6 @@ const char MCInvalidateContext;
 - (void)_initialize {
     self.shouldAnimate = YES;
 
-    [self registerTypes];
-    
     self.layer = [[MCSpriteLayer alloc] init];
     self.wantsLayer = YES;
     self.layer.contentsGravity = kCAGravityCenter;
@@ -116,9 +113,14 @@ const char MCInvalidateContext;
     return NO;
 }
 
-// Tell OSX that our view can accept images to be dragged in
-- (void)registerTypes {
-	[self registerForDraggedTypes:[NSArray arrayWithObjects:NSPasteboardTypeTIFF, NSFilenamesPboardType, nil]];
+// Passive previews must let file drops reach the library table.
+- (void)setShouldAllowDragging:(BOOL)shouldAllowDragging {
+    _shouldAllowDragging = shouldAllowDragging;
+    if (shouldAllowDragging) {
+        [self registerForDraggedTypes:@[NSPasteboardTypeTIFF, NSPasteboardTypeFileURL, NSFilenamesPboardType]];
+    } else {
+        [self unregisterDraggedTypes];
+    }
 }
 
 - (void)viewDidMoveToWindow {
@@ -295,18 +297,23 @@ const char MCInvalidateContext;
 
 #pragma mark - NSDragDestination
 
-- (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender {
-    if (sender.draggingSource == self)
-        return NSDragOperationNone;
-    
-	// Only thing we have to do here is confirm that the dragged file is an image. We use NSImage's +canInitWithPasteboard: and we also check to see there is only one item being dragged
-	if ([self.delegate conformsToProtocol:@protocol(MMAnimatingImageViewDelegate)] &&  // No point in accepting the drop if the delegate doesn't support it/exist
-		[NSImage canInitWithPasteboard:sender.draggingPasteboard] &&                   // Only Accept Images
-        self.shouldAllowDragging) {
-        return [self.delegate imageView:self draggingEntered:sender];
-	}
+- (NSArray<NSURL *> *)cursorFilesOnPasteboard:(NSPasteboard *)pasteboard {
+    NSArray<NSURL *> *files = [pasteboard readObjectsForClasses:@[NSURL.class]
+                                                       options:@{NSPasteboardURLReadingFileURLsOnlyKey: @YES}];
+    for (NSURL *url in files) {
+        if ([@[@"cur", @"ani"] containsObject:url.pathExtension.lowercaseString]) return files;
+    }
+    return nil;
+}
 
-	return NSDragOperationNone;
+- (NSDragOperation)draggingEntered:(id<NSDraggingInfo>)sender {
+    if (sender.draggingSource == self || !self.shouldAllowDragging ||
+        ![self.delegate conformsToProtocol:@protocol(MMAnimatingImageViewDelegate)]) return NSDragOperationNone;
+
+    NSArray *files = [self cursorFilesOnPasteboard:sender.draggingPasteboard];
+    if (files ? files.count != 1 : ![NSImage canInitWithPasteboard:sender.draggingPasteboard])
+        return NSDragOperationNone;
+    return [self.delegate imageView:self draggingEntered:sender];
 }
 
 // Give the delegate some more control
@@ -320,6 +327,9 @@ const char MCInvalidateContext;
 - (BOOL)performDragOperation:(id<NSDraggingInfo>)sender {
 	if ([self.delegate conformsToProtocol:@protocol(MMAnimatingImageViewDelegate)] &&  // Only do the operation if a delegate exists to actually set the image.
 		[self.delegate imageView:self shouldPerformDragOperation:sender]) {            // Only do the operation if a delegate wants us to do the operation.
+
+        NSArray *files = [self cursorFilesOnPasteboard:sender.draggingPasteboard];
+        if (files) return files.count == 1 && [self.delegate imageView:self importCursorAtURL:files.firstObject];
 
 		// Get the image from the pasteboard
         NSArray *imageArray = [sender.draggingPasteboard readObjectsForClasses:@[[NSImage class], [NSURL class]] options:nil];

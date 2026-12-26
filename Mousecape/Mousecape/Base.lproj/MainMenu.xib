@@ -91,6 +91,11 @@
                                     <action selector="openDocument:" target="-1" id="2Qd-t2-zEv"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Import Windows Cursors…" id="Wcu-01-Fle">
+                                <connections>
+                                    <action selector="importWindowsCursors:" target="494" id="Wcu-02-Fle"/>
+                                </connections>
+                            </menuItem>
                             <menuItem title="Import MightyMouse" keyEquivalent="i" id="l3B-n8-21Z">
                                 <connections>
                                     <action selector="convertCape:" target="494" id="vs2-8F-92y"/>
