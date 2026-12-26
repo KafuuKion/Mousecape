@@ -8,59 +8,18 @@
 
 #import "MCLibraryWindowController.h"
 
-@interface MCLibraryWindowController ()
-- (void)composeAccessory;
-@end
-
 @implementation MCLibraryWindowController
 
 - (void)awakeFromNib {
-    [self composeAccessory];
-}
-
-- (id)initWithWindow:(NSWindow *)window {
-    if ((self = [super initWithWindow:window])) {
-        
-    }
-    return self;
-}
-
-- (void)windowDidLoad {
-    NSLog(@"window load");
-    [super windowDidLoad];
-    [self composeAccessory];
+    [super awakeFromNib];
+    NSTitlebarAccessoryViewController *accessoryController = [NSTitlebarAccessoryViewController new];
+    accessoryController.view = self.appliedAccessory;
+    accessoryController.layoutAttribute = NSLayoutAttributeRight;
+    [self.window addTitlebarAccessoryViewController:accessoryController];
 }
 
 - (NSString *)windowNibName {
     return @"Library";
-}
-
-- (void)composeAccessory {
-    NSView *themeFrame = [self.window.contentView superview];
-    NSView *accessory = self.appliedAccessory;
-    [accessory setTranslatesAutoresizingMaskIntoConstraints:NO];
-    
-    NSRect c  = themeFrame.frame;
-    NSRect aV = accessory.frame;
-    NSRect newFrame = NSMakeRect(
-                                 c.size.width - aV.size.width,	// x position
-                                 c.size.height - aV.size.height,	// y position
-                                 aV.size.width,	// width
-                                 aV.size.height);	// height
-    
-    [accessory setFrame:newFrame];
-    [themeFrame addSubview:accessory];
-    
-    [themeFrame addConstraints:[NSLayoutConstraint
-                                constraintsWithVisualFormat:@"H:|-(>=100)-[accessory(245)]-(0)-|"
-                                options:0
-                                metrics:nil
-                                views:NSDictionaryOfVariableBindings(accessory)]];
-    [themeFrame addConstraints:[NSLayoutConstraint
-                                constraintsWithVisualFormat:@"V:|-(0)-[accessory(20)]-(>=22)-|"
-                                options:0
-                                metrics:nil
-                                views:NSDictionaryOfVariableBindings(accessory)]];
 }
 
 - (NSUndoManager *)windowWillReturnUndoManager:(NSWindow *)window {
