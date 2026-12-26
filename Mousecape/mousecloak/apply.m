@@ -177,6 +177,22 @@ BOOL applyCapeReportingIgnored(NSDictionary *dictionary, NSMutableArray *ignored
                     MMLog(YELLOW "Could not also apply %s as %s" RESET, key.UTF8String, alias.UTF8String);
             }
 
+            // Tahoe capes often supply only the primary cursor for both variants.
+            // Respect explicit artwork for the contextual arrow and alternate beam.
+            if (@available(macOS 26.0, *)) {
+                NSString *variant = nil;
+                if ([key isEqualToString:@"com.apple.coregraphics.Arrow"])
+                    variant = @"com.apple.coregraphics.ArrowCtx";
+                else if ([key isEqualToString:@"com.apple.coregraphics.IBeam"])
+                    variant = @"com.apple.coregraphics.IBeamXOR";
+                if (variant && !cursors[variant]) {
+                    bool registered = false;
+                    MCIsCursorRegistered(CGSMainConnectionID(), (char *)variant.UTF8String, &registered);
+                    if (registered && applyCapeForIdentifier(cape, variant, NO) != MCApplyResultApplied)
+                        MMLog(YELLOW "Could not also apply %s as %s" RESET, key.UTF8String, variant.UTF8String);
+                }
+            }
+
             if (result == MCApplyResultIgnoredBySystem) {
                 MMLog(YELLOW "The system kept its own cursor for %s" RESET, key.UTF8String);
                 [ignored addObject:nameForCursorIdentifier(key)];
